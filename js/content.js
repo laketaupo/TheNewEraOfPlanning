@@ -54,3 +54,17 @@ export async function fetchTopicBodyHtml(chapterSlug, topicSlug) {
   }
   return res.text();
 }
+
+/**
+ * Fetches one configuration screen's body HTML from content/configuration/<slug>.html
+ * (single-source file: leading <!--meta --> YAML comment + served body — the comment is
+ * inert once in the DOM). Mirrors fetchTopicBodyHtml's no-cache, ''-on-error behavior.
+ */
+export async function fetchConfigurationBodyHtml(slug) {
+  const res = await fetch(url(`content/configuration/${slug}.html`));
+  if (!res.ok) {
+    console.error(`Failed to load configuration body html for ${slug}: ${res.status}`);
+    return '';
+  }
+  return res.text();
+}

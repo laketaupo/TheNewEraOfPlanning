@@ -1,12 +1,14 @@
 // Port of src/pages/technology/configuration/index.astro for the build-free SPA.
-// Static route (no params). scripts/gen-content-index.mjs already compiled + sanitized each
-// entry's markdown body into `body` HTML and sorted entries by `order` (see js/lib/configuration.js),
-// so `entry.body` is interpolated directly — it is already DOMPurify-sanitized, never re-escaped.
+// Static route (no params). Configuration bodies live in single-source
+// content/configuration/<slug>.html files (sanitization enforced by scripts/validate-content.mjs),
+// fetched per-render via fetchTopicBodyHtml's sibling fetchConfigurationBodyHtml — the fetched
+// HTML is validated repo content, interpolated directly, never re-escaped.
 import { url } from '../base-url.js';
 import { escapeHtml } from '../markdown.js';
 import { getConfigurationEntries } from '../lib/configuration.js';
+import { fetchConfigurationBodyHtml } from '../content.js';
 
-function entryHtml(entry, index, total) {
+function entryHtml(entry, body, index, total) {
   const description = entry.description
     ? `<p class="text-sm text-gray-500 dark:text-neutral-400 mt-1">${escapeHtml(entry.description)}</p>`
     : '';
@@ -24,7 +26,7 @@ function entryHtml(entry, index, total) {
         <span class="text-sm text-gray-400 dark:text-neutral-500">Screenshot coming soon</span>
       </div>`;
 
-  const body = entry.body ? `<div class="config-prose prose prose-gray dark:prose-invert max-w-none">${entry.body}</div>` : '';
+  const bodyHtml = body ? `<div class="config-prose prose prose-gray dark:prose-invert max-w-none">${body}</div>` : '';
   const divider = index < total - 1 ? '<div class="mt-16 border-t border-gray-100 dark:border-neutral-800"></div>' : '';
 
   return `
@@ -37,20 +39,21 @@ function entryHtml(entry, index, total) {
         </div>
       </div>
       ${screenshot}
-      ${body}
+      ${bodyHtml}
       ${divider}
     </div>`;
 }
 
 export async function render() {
   const entries = getConfigurationEntries();
+  const bodies = await Promise.all(entries.map((e) => fetchConfigurationBodyHtml(e.slug)));
 
   const entriesHtml = entries.length === 0
     ? `
       <div class="text-center py-20 text-gray-400 dark:text-neutral-600">
-        <p class="text-lg">No entries yet. Add Markdown files to <code class="text-sm bg-gray-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">content/configuration/</code>.</p>
+        <p class="text-lg">No entries yet. Add .html files to <code class="text-sm bg-gray-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded">content/configuration/</code>.</p>
       </div>`
-    : `<div class="space-y-16">${entries.map((entry, i) => entryHtml(entry, i, entries.length)).join('')}</div>`;
+    : `<div class="space-y-16">${entries.map((entry, i) => entryHtml(entry, bodies[i], i, entries.length)).join('')}</div>`;
 
   return `
     <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3">
