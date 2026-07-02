@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **Architecture note (read first):** This project is a **build-free vanilla-JavaScript single-page app**, not an Astro site. Earlier revisions were built with Astro; that toolchain has been fully removed. Many `js/*.js` files carry `// Port of src/...astro` comments describing their Astro ancestor — those comments are historical and the `src/` tree no longer exists. The authoritative runtime spec is **[CONTRACTS.md](CONTRACTS.md)**; when this file and CONTRACTS.md disagree about runtime behaviour, CONTRACTS.md wins.
+> **Architecture note (read first):** This project is a **build-free vanilla-JavaScript single-page app**, not an Astro site. Earlier revisions were built with Astro; that toolchain has been fully removed. Many `js/*.js` files carry `// Port of src/...astro` comments describing their Astro ancestor — those comments are historical and the `src/` tree no longer exists. The authoritative runtime spec is **[CONTRACTS.md](CONTRACTS.md)**; when this file and CONTRACTS.md disagree about runtime behaviour, CONTRACTS.md wins. As of 2026-07-02, content files are **single-source `.html`** (a leading `<!--meta` comment followed by the served body) — the former `.md` sources are gone.
 
 ## Working Style
 
@@ -27,23 +27,25 @@ When spawning agents via the `Agent` tool, pass the appropriate `model` paramete
 ```bash
 npm run dev        # Serve the site locally at http://localhost:8080 (scripts/gh-pages-like-server.mjs)
 npm run generate   # Regenerate data/content-index.json, data/search-index.json, and css/site.css
-npm run validate   # Validate all cross-references (roles, glossary, faq) — throws on bad refs
+npm run validate   # Validate cross-references (roles, glossary, faq) + content-file well-formedness — throws on bad refs
 npm test           # Headless Playwright smoke + interaction tests (scripts/test.mjs)
 ```
 
 There is **no `build` step** — the site is served as static files straight from the repo root. `npm run generate` is the closest equivalent: it runs three scripts in sequence:
 
-- `scripts/gen-content-index.mjs` → writes `data/content-index.json` (chapters, topics with compiled+sanitized HTML bodies, roles, glossary, faq).
+- `scripts/gen-content-index.mjs` → reads the single-source `content/**/*.html` files' `<!--meta` comments and writes `data/content-index.json` (chapters, topics, roles, glossary, faq — metadata only, no body content).
 - `scripts/gen-search-index.mjs` → writes `data/search-index.json` (the search corpus).
 - `scripts/gen-css.mjs` → runs the Tailwind CLI over `js/`+`index.html` → `css/site.css`.
 
 **Generated artifacts are committed.** `data/*.json` and `css/site.css` are checked in and served as-is. **After any content, glossary, faq, role, or `order.json` change you MUST run `npm run generate` and commit the regenerated files** — otherwise the live site won't reflect your change. Run `npm run validate` (or `npm test`) to catch broken references before committing.
 
-**Dependencies:** the generator/test scripts need the devDependencies installed (`npm install`): `marked` + `dompurify` + `jsdom` (markdown → sanitized HTML in `gen-content-index.mjs`), `gray-matter` (frontmatter), `playwright` (tests), `tailwindcss` (CSS). The browser runtime itself has **zero dependencies** — plain ES modules.
+`npm run validate` runs `scripts/validate-refs.mjs` (cross-reference validation — roles, glossary, faq) and `scripts/validate-content.mjs` (content-file well-formedness: every `<!--meta` comment parses, and no active content — no `<script>`/`<iframe>`/`<object>`/`<embed>`, no inline `on*` handlers, no `javascript:` URLs).
+
+**Dependencies:** the generator/test scripts need the devDependencies installed (`npm install`): `gray-matter` (parses the `<!--meta` comments), `dompurify` + `jsdom` (used by `scripts/validate-content.mjs`'s no-active-content check), `playwright` (tests), `tailwindcss` (CSS). The `marked` package is no longer used anywhere. The browser runtime itself has **zero dependencies** — plain ES modules.
 
 ## Architecture
 
-**Stack:** Static `index.html` shell + ES-module JavaScript under `js/`, Tailwind-generated `css/site.css`, Markdown content under `content/` compiled to a JSON index at generate-time. No framework, no bundler, no server.
+**Stack:** Static `index.html` shell + ES-module JavaScript under `js/`, Tailwind-generated `css/site.css`, single-source HTML content under `content/` whose metadata is compiled to a JSON index at generate-time (bodies stay on disk and are fetched at runtime). No framework, no bundler, no server.
 
 **Entry point:** `index.html` loads `<script type="module" src="js/app.js">`. [js/app.js](js/app.js) boots: restores deep-link redirects (see `404.html`), awaits `initContentIndex()` (fetches `data/content-index.json` once), mounts the fixed shell chrome (`js/shell/*.js`), then starts the router.
 
@@ -78,14 +80,13 @@ The Configuration Manual is available both as a standalone page at `/technology/
 
 **Chapter content** lives in `content/chapters/<chapter-slug>/`:
 - `_meta.json` — chapter metadata. Required fields: `title`, `description`, `icon`, `color`, `theme`, `module`. Optional: `hidden` (bool).
-- `topic-slug.md` — one file per topic, frontmatter-heavy. A committed `topic-slug.html` sits beside each `.md`; both are (re)written by `npm run generate` — the `.html` is the compiled+sanitized body embedded in `content-index.json`. Edit the `.md`; never hand-edit the `.html`.
-- **Numeric filename prefixes are allowed.** `gen-content-index.mjs` derives the topic slug by stripping a leading `NN-` (`the-four-systems.md` and `01-the-four-systems.md` both yield slug `the-four-systems`) and reads the actual file directly, so a `NN-` prefix works fine and is used across the content set. Chapter directory names may also carry an `NN-` prefix.
+- `topic-slug.html` — one single-source file per topic: a leading `<!--meta` YAML comment holding all former frontmatter fields (names unchanged) followed by the served body HTML. Edit this file directly — there is no markdown step. Topic filenames are bare slugs (no `NN-` prefix); chapter directory names are unchanged and ordering comes from `order.json`.
 
 Both `theme` and `module` are required in every `_meta.json` — a chapter whose `module` value isn't one of the real modules in `order.json` won't appear on any module index page.
 
 `99-layout-showcase/` is a hidden dev-reference chapter (`"hidden": true`) — included in the index, invisible in nav.
 
-**Topic frontmatter** — the key field is `topicLayout`, which selects the layout module ([js/layouts/layout-registry.js](js/layouts/layout-registry.js)):
+**Topic meta** — the key field is `topicLayout`, which selects the layout module ([js/layouts/layout-registry.js](js/layouts/layout-registry.js)):
 
 | `topicLayout` value | Layout module |
 |---|---|
@@ -99,9 +100,9 @@ Both `theme` and `module` are required in every `_meta.json` — a chapter whose
 | `process-step-detail` | `js/layouts/process-step-detail.js` — step layout with inputs/outputs/roles/systems/tasks panels |
 | `prose-topic` or omitted | `js/layouts/topic.js` — generic prose + optional widget (the fallback) |
 
-**Interactive widgets** are selected by the frontmatter `widget:` field and dispatched through [js/widgets/registry.js](js/widgets/registry.js) (see CONTRACTS.md §3). Registered keys: `what-if`, `graph`, `demand-flow`, `supply-flow`, `org-chart`, `demand-slicing`, `variety-disagg`, `seasonal-disagg`. A `widget:` value with no registry entry renders nothing.
+**Interactive widgets** are selected by the meta `widget:` field and dispatched through [js/widgets/registry.js](js/widgets/registry.js) (see CONTRACTS.md §3). Registered keys: `what-if`, `graph`, `demand-flow`, `supply-flow`, `org-chart`, `demand-slicing`, `variety-disagg`, `seasonal-disagg`. A `widget:` value with no registry entry renders nothing.
 
-**Configuration manual** lives in `content/configuration/` — one `.md` per screen with frontmatter fields `title`, `description`, `order`, `screenshot`.
+**Configuration manual** lives in `content/configuration/` — one single-source `.html` per screen (same `<!--meta` comment + body pattern as topics) with meta fields `title`, `description`, `order`, `screenshot`. Bodies are no longer embedded in `content-index.json`; they're fetched at runtime via `fetchConfigurationBodyHtml(slug)` (in `js/content.js`, sibling of `fetchTopicBodyHtml`).
 
 **`content/chapter-phases.json`** — maps every non-hidden chapter to one of the five learning phases, organized as `pillar → module → chapter-slug: "phase"`. A content-author reference used when building/reviewing role learning paths. Update it manually whenever a chapter is added or deleted.
 
@@ -109,7 +110,7 @@ Both `theme` and `module` are required in every `_meta.json` — a chapter whose
 
 ### Data Loading
 
-There are **no** framework content collections and no `import.meta.glob`. Content flows: Markdown/JSON under `content/` → `scripts/gen-content-index.mjs` → **`data/content-index.json`** → fetched once at boot by [js/content.js](js/content.js) (`initContentIndex()` / `getIndex()`) → queried synchronously by the `js/lib/*.js` accessors:
+There are **no** framework content collections and no `import.meta.glob`. Content flows: single-source HTML/JSON under `content/` → `scripts/gen-content-index.mjs` → **`data/content-index.json`** (metadata only) → fetched once at boot by [js/content.js](js/content.js) (`initContentIndex()` / `getIndex()`) → queried synchronously by the `js/lib/*.js` accessors:
 
 - [js/lib/chapters.js](js/lib/chapters.js) — `getChapters(theme?)`, `getTopics()`, `getTopicsForChapter(slug)`, `getAdjacentTopics(url)`, `getChapterUrl(ch)`, `getThemes()`, `getModulesForTheme(theme)`.
 - [js/lib/configuration.js](js/lib/configuration.js) — configuration-manual entries.
@@ -191,7 +192,7 @@ Fixed shell chrome lives in `js/shell/` (mounted once at boot by `app.js`); inte
 
 ### Adding Content
 
-**New topic:** add `slug.md` (optionally `NN-slug.md`) in the chapter folder, set `topicLayout`, register the slug in `content/order.json` under the chapter key, then run `npm run generate`.
+**New topic:** add `slug.html` (meta comment + body) in the chapter folder, set `topicLayout` in the meta, register the slug in `content/order.json` under the chapter key, then run `npm run generate`.
 
 **New chapter in an existing module:** create `content/chapters/<slug>/` with `_meta.json` (including `theme` and `module`) and topic files. Register the chapter slug in `content/order.json` under the module key, add it to `content/chapter-phases.json`, and run `npm run generate`. No routing changes needed — the generic `[theme]/[module]/[chapter]` route picks it up.
 
@@ -203,7 +204,7 @@ Fixed shell chrome lives in `js/shell/` (mounted once at boot by `app.js`); inte
 
 Reverse of the above, and **always re-run `npm run generate`** so the deleted item leaves `data/content-index.json` and `data/search-index.json`:
 
-- **Topic:** delete `slug.md` (and its generated `slug.html`), remove the slug from `order.json`.
+- **Topic:** delete the single `slug.html` file, remove the slug from `order.json`.
 - **Chapter:** delete the folder, remove the slug from `order.json`, remove its entry from `chapter-phases.json`.
 - **Module:** remove it from `order.json`, the module-label maps, and `site-overlay.js`.
 

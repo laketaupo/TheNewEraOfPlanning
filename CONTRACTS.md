@@ -18,7 +18,7 @@ and hooks every unit must conform to so the pieces snap together without a merge
   },
   "topics": [
     {
-      "slug": "", "chapterSlug": "", "file": "01-example.md", // ACTUAL filename on disk (may have NN- prefix the slug doesn't have)
+      "slug": "", "chapterSlug": "", "file": "example.html", // ACTUAL filename on disk (bare topic slug + .html)
       "theme": "", "module": "", "url": "/theme/module/chapter/slug", "chapterUrl": "/theme/module/chapter",
       "order": 1, "title": "", "description": "", "estimatedMinutes": 3,
       "topicLayout": "node-topic|card-grid|comparison|data-table|full-widget|rasci-table|process-step-detail|ui-training|undefined",
@@ -37,7 +37,7 @@ and hooks every unit must conform to so the pieces snap together without a merge
   "faq": [ /* FaqEntry[] with seeAlso/related defaulted to [] */ ],
   "topicMap": { "<chapterSlug>/<topicSlug>": { "title": "", "url": "" } },
   "glossaryTerms": [ { "term": "", "aliases": [], "slug": "", "definition": "" } ],
-  "configuration": [ { "title": "", "description": "", "order": 0, "screenshot": "", "slug": "", "body": "<pre-rendered sanitized HTML>" } ]
+  "configuration": [ { "title": "", "description": "", "order": 0, "screenshot": "", "slug": "" } ]
 }
 ```
 
@@ -45,14 +45,16 @@ Ordering, theme/module defaults (`theme ?? 'technology'`, `module ?? 'planning-s
 9999-for-unlisted rule must reproduce `src/lib/chapters.ts` exactly — the generator is the only place
 that logic lives now; `js/lib/chapters.js` just reads pre-sorted data back out.
 
-**Generated HTML artifact:** `content-index.json` carries frontmatter/metadata only — no body content.
-Each topic's body is compiled once at generation time (Node-side `marked` + `dompurify`, see §6) and
-written to a standalone file on disk at `content/chapters/<chapterSlug>/<topicSlug>.html`, alongside the
-source `<sourceFilename>.md` it was compiled from. This file serves two purposes at once: it's a
-human-inspectable/diffable generated artifact, AND it's what the app fetches at runtime — at navigation
-time `js/pages/topic.js` calls `fetchTopicBodyHtml(chapterSlug, topicSlug)` (in `js/content.js`), which
-does `fetch(url(`content/chapters/${chapterSlug}/${topicSlug}.html`))` and returns the response text.
-This is a per-topic network request on every topic navigation (not preloaded, not cached across topics).
+**Single-source content files:** `content-index.json` carries metadata only — no body content.
+Each topic lives in exactly one file, `content/chapters/<chapterSlug>/<topicSlug>.html`, which is
+both the editable source of truth AND what the app fetches at runtime. The file starts with a
+`<!--meta` YAML comment holding all metadata (parsed by the generator via gray-matter custom
+delimiters); everything after the closing `-->` is the served body (empty for meta-driven
+layouts). At navigation time `js/pages/topic.js` calls `fetchTopicBodyHtml(chapterSlug, topicSlug)`
+(in `js/content.js`), which fetches that file and returns the response text — the meta comment
+rides along and is inert in the DOM. This is a per-topic network request on every topic
+navigation (not preloaded, not cached across topics). Configuration screens follow the same
+pattern: `content/configuration/<slug>.html`, fetched via `fetchConfigurationBodyHtml(slug)`.
 
 ## 2. Layout render contract (`js/layouts/*.js`)
 
@@ -63,22 +65,20 @@ export function afterMount(rootEl, props) { /* optional; called once after the s
 
 `props` is the same `sharedProps` shape `[topic].astro` builds today (title, description, chapterTitle,
 chapterSlug, chapterColor, chapterUrl, topicOrder, chapterOrder, prevUrl, nextUrl, prevTitle, nextTitle,
-theme, module, totalTopics) plus the layout-specific frontmatter fields, plus a `bodyHtml` field (already
-sanitized HTML, or `''`) for the layouts that have a body slot (`topic`, `full-widget`, `ui-training`).
-`bodyHtml` is NOT part of `content-index.json` — it's precompiled at generation time by
-`scripts/gen-content-index.mjs` (Node-side `marked` + `dompurify`) into a standalone file at
-`content/chapters/<chapterSlug>/<topicSlug>.html` (see §1), and `js/pages/topic.js`'s `buildSharedProps`
-fetches it per-navigation via `fetchTopicBodyHtml(chapterSlug, topicSlug)` (in `js/content.js`) before
-building `sharedProps`. There is still no client-side markdown parsing or sanitization — the fetched HTML
-arrives already-rendered — but it is a real per-topic network request rather than a synchronous read.
+theme, module, totalTopics) plus the layout-specific frontmatter fields, plus a `bodyHtml` field (trusted,
+validated repo-authored HTML, or `''`) for the layouts that have a body slot (`topic`, `full-widget`, `ui-training`).
+`bodyHtml` is NOT part of `content-index.json` — it's the body portion of the single-source
+`content/chapters/<chapterSlug>/<topicSlug>.html` file (see §1), fetched per-navigation by
+`buildSharedProps` via `fetchTopicBodyHtml`. There is still no client-side markdown parsing —
+content is authored directly as HTML.
 
 **Escaping rule:** `render(props)` returns an HTML *string* that the router assigns via `main.innerHTML =`
 — there is no DOM to call `textContent` on at that point, so string interpolation itself is the injection
 point. Every frontmatter-derived value interpolated into the template literal MUST be passed through
 `escapeHtml()` (imported from `js/markdown.js`) first, e.g. `` `<h1>${escapeHtml(props.title)}</h1>` `` —
 this is what Astro's `{expr}` auto-escaping was doing for you at compile time, and it does not happen for
-free in a plain template literal. The only field allowed through unescaped is `bodyHtml` (already
-DOMPurify-sanitized) — interpolate it directly, e.g. `` `<div data-pagefind-body>${props.bodyHtml}</div>` ``.
+free in a plain template literal. The only field allowed through unescaped is `bodyHtml` (trusted,
+validated repo content, see §6) — interpolate it directly, e.g. `` `<div data-pagefind-body>${props.bodyHtml}</div>` ``.
 If a layout's `afterMount(rootEl, props)` sets text via real DOM APIs, `textContent` is fine there instead.
 
 `layout-registry.js` maps `topic.topicLayout` to a module: `node-topic`, `card-grid`, `comparison`,
@@ -124,8 +124,9 @@ Two kinds:
 `js/pages/topic.js` is the SPA equivalent of `[theme]/[module]/[chapter]/[topic].astro` — it owns
 layout-registry + widget-registry dispatch, adjacency, and role-phase context computation (Phase 2).
 The topic body IS fetched per-navigation (via `fetchTopicBodyHtml`, see §1 and §2) but is not
-client-side-rendered — it arrives already compiled and sanitized at generation time (see §6), so
-`buildSharedProps` (and therefore `render()`) must be `async` to await that fetch before returning props.
+client-side-rendered — it arrives as trusted, validated HTML authored directly in the source
+file (see §6), so `buildSharedProps` (and therefore `render()`) must be `async` to await that
+fetch before returning props.
 
 ## 5. Router lifecycle events
 
@@ -161,15 +162,15 @@ link must import `{ url }` from `'../base-url.js'` and use it on every href.
 
 ## 6. Security
 
-Markdown bodies are rendered and sanitized entirely at generation time, under maintainer control —
-`scripts/gen-content-index.mjs` runs the npm `marked` + `dompurify` packages in Node and writes the
-result to `content/chapters/<chapterSlug>/<topicSlug>.html` (not into `content-index.json`, which carries
-no body content). There is no client-side markdown-rendering trust boundary: `marked`/`DOMPurify` are not
-shipped to the browser at all (no vendored `js/vendor/*` scripts). The app does `fetch()` these compiled
-`.html` files per-navigation (via `fetchTopicBodyHtml`, see §1/§2), but that's a fetch of already-sanitized
-HTML, not raw markdown — `js/pages/topic.js` interpolates the fetched `bodyHtml` directly as trusted,
-pre-sanitized HTML (see §2).
+Content bodies are authored directly as HTML in the single-source `content/**/*.html` files and
+served to the browser verbatim — there is no compile-time sanitizer pass anymore. The
+no-active-content guarantee is enforced by `scripts/validate-content.mjs` (run in `npm run
+validate`): no `<script>`/`<iframe>`/`<object>`/`<embed>`, no inline `on*` handlers, no
+`javascript:` URLs. Content is first-party, git-reviewed material; the validator is the gate.
+There is no client-side markdown-rendering trust boundary (`marked`/`DOMPurify` are not shipped
+to the browser). `js/pages/topic.js` interpolates the fetched `bodyHtml` directly as trusted,
+validated repo content (see §2).
 
-Frontmatter-derived strings are a separate concern and are NOT pre-rendered HTML — they're plain strings
-that layouts interpolate into template literals themselves, so they remain untrusted at render time:
-- Every frontmatter string: `textContent` / `escapeHtml()` (from `js/markdown.js`), never raw `innerHTML`.
+Meta-derived strings (from the `<!--meta` YAML comment) are NOT pre-rendered HTML — layouts
+interpolate them into template literals themselves, so they remain untrusted at render time:
+- Every meta string: `textContent` / `escapeHtml()` (from `js/markdown.js`), never raw `innerHTML`.
