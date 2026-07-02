@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/gh-pages-like-server.mjs 8080",
     "generate": "node scripts/gen-content-index.mjs && node scripts/gen-search-index.mjs && node scripts/gen-css.mjs",
-    "validate": "node scripts/validate-refs.mjs",
+    "validate": "node scripts/validate-refs.mjs && node scripts/validate-content.mjs",
     "test": "node scripts/test.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// Validates every single-source content .html file. The old markdown pipeline sanitized
+// bodies at compile time; content .html is now served to the browser verbatim, so the
+// no-active-content guarantee is enforced here instead. Checks per file:
+//   1. leading <!--meta --> header present and parses as YAML
+//   2. required meta fields (title; topicLayout, when set, is a registered layout key)
+//   3. body has no <script>/<iframe>/<object>/<embed>, inline on* handlers, or javascript: URLs
+// Exits non-zero listing every violation. Run via `npm run validate`.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
+import { JSDOM } from 'jsdom';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT_DIR = join(ROOT, 'content');
+const META_DELIMITERS = { delimiters: ['<!--meta', '-->'] };
+// Keep in sync with js/layouts/layout-registry.js.
+const LAYOUT_KEYS = new Set([
+  'prose-topic', 'node-topic', 'card-grid', 'comparison', 'data-table',
+  'full-widget', 'rasci-table', 'ui-training', 'process-step-detail',
+]);
+const FORBIDDEN_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED']);
+
+const errors = [];
+
+function checkFile(absPath, relPath, { topic }) {
+  const raw = readFileSync(absPath, 'utf8');
+  if (!raw.startsWith('<!--meta')) { errors.push(`${relPath}: missing <!--meta --> header`); return; }
+  let fm, content;
+  try {
+    ({ data: fm, content } = matter(raw, META_DELIMITERS));
+  } catch (err) {
+    errors.push(`${relPath}: invalid meta YAML (${err.message})`);
+    return;
+  }
+  if (!fm.title) errors.push(`${relPath}: meta is missing "title"`);
+  if (topic && fm.topicLayout !== undefined && !LAYOUT_KEYS.has(fm.topicLayout)) {
+    errors.push(`${relPath}: unknown topicLayout "${fm.topicLayout}"`);
+  }
+  const dom = new JSDOM(`<body>${content}</body>`);
+  for (const el of dom.window.document.body.querySelectorAll('*')) {
+    const tag = el.tagName.toLowerCase();
+    if (FORBIDDEN_TAGS.has(el.tagName)) errors.push(`${relPath}: forbidden <${tag}> element`);
+    for (const attr of el.attributes) {
+      if (/^on/i.test(attr.name)) errors.push(`${relPath}: inline event handler "${attr.name}" on <${tag}>`);
+      if ((attr.name === 'href' || attr.name === 'src' || attr.name === 'xlink:href')
+        && attr.value.replace(/\s+/g, '').toLowerCase().startsWith('javascript:')) {
+        errors.push(`${relPath}: javascript: URL on <${tag}>`);
+      }
+    }
+  }
+}
+
+const chapterDirs = readdirSync(join(CONTENT_DIR, 'chapters')).filter((d) =>
+  statSync(join(CONTENT_DIR, 'chapters', d)).isDirectory(),
+);
+let count = 0;
+for (const chapterSlug of chapterDirs) {
+  const dir = join(CONTENT_DIR, 'chapters', chapterSlug);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.html'))) {
+    checkFile(join(dir, f), `content/chapters/${chapterSlug}/${f}`, { topic: true });
+    count++;
+  }
+}
+for (const f of readdirSync(join(CONTENT_DIR, 'configuration')).filter((f) => f.endsWith('.html'))) {
+  checkFile(join(CONTENT_DIR, 'configuration', f), `content/configuration/${f}`, { topic: false });
+  count++;
+}
+
+if (errors.length > 0) {
+  console.error(`validate-content: ${errors.length} error(s) across ${count} files:`);
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log(`validate-content: ${count} content files valid.`);
