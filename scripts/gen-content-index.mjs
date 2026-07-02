@@ -1,25 +1,29 @@
 #!/usr/bin/env node
 // Generates /data/content-index.json from content/**.
-// Reproduces the ordering/derivation logic of src/lib/{chapters,roles,glossary,faq,configuration}.ts
-// exactly, so the browser can query pre-sorted, pre-derived data with zero runtime glob/import.meta usage.
-// Also writes each topic's compiled HTML to content/chapters/<chapterSlug>/<topicSlug>.html alongside
-// the source .md files — this per-topic .html file is the ONLY place the compiled/sanitized body
-// lives; content-index.json carries frontmatter/metadata only (no body content), and the app fetches
-// these .html files directly at runtime (see js/content.js's fetchTopicBodyHtml).
+// Content files are single-source .html (leading <!--meta YAML--> comment + served body —
+// see docs/superpowers/specs/2026-07-02-html-single-source-design.md). This script only
+// READS content/: it parses each file's meta comment into the index (metadata only, no
+// body content — the app fetches the .html files directly at runtime, see js/content.js).
 // Run manually (or in CI) whenever content/roles/glossary/faq/order.json change; commit the output.
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { marked } from 'marked';
-import { JSDOM } from 'jsdom';
-import createDOMPurify from 'dompurify';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = join(ROOT, 'content');
 
-const DOMPurify = createDOMPurify(new JSDOM('').window);
-marked.setOptions({ gfm: true, breaks: false });
+const META_DELIMITERS = { delimiters: ['<!--meta', '-->'] };
+
+function parseMeta(absPath) {
+  const raw = readFileSync(absPath, 'utf8');
+  if (!raw.startsWith('<!--meta')) throw new Error(`Missing <!--meta --> header: ${absPath}`);
+  try {
+    return matter(raw, META_DELIMITERS).data;
+  } catch (err) {
+    throw new Error(`Invalid meta YAML in ${absPath}: ${err.message}`);
+  }
+}
 
 function readJson(relPath) {
   return JSON.parse(readFileSync(join(CONTENT_DIR, relPath), 'utf8'));
@@ -62,24 +66,15 @@ for (const slug of chapterDirs) {
 function chapterTheme(ch) { return ch.theme ?? 'technology'; }
 function chapterModule(ch) { return ch.module ?? 'planning-software'; }
 
-// ---- Topics (*.md frontmatter per chapter) ----
-function slugFromFilename(filename) {
-  return filename.replace(/\.md$/, '').replace(/^\d+-/, '');
-}
-
+// ---- Topics (*.html single-source files per chapter) ----
 const topics = [];
 for (const chapterSlug of chapterDirs) {
   const chapter = chapters[chapterSlug];
   const dir = join(CONTENT_DIR, 'chapters', chapterSlug);
-  const files = readdirSync(dir).filter((f) => f.endsWith('.md'));
+  const files = readdirSync(dir).filter((f) => f.endsWith('.html'));
   for (const file of files) {
-    const raw = readFileSync(join(dir, file), 'utf8');
-    const { data: fm, content } = matter(raw);
-    const bodyHtml = DOMPurify.sanitize(marked.parse(content), { USE_PROFILES: { html: true } });
-    const topicSlug = slugFromFilename(file);
-    // This is the runtime data source — the app fetches this file directly on topic navigation
-    // (see js/content.js's fetchTopicBodyHtml). It's also human-inspectable/diffable as a build artifact.
-    writeFileSync(join(CONTENT_DIR, 'chapters', chapterSlug, `${topicSlug}.html`), bodyHtml);
+    const fm = parseMeta(join(dir, file));
+    const topicSlug = file.replace(/\.html$/, '');
     const theme = chapterTheme(chapter);
     const module = chapterModule(chapter);
     const topicList = siteOrder.topics[chapterSlug] ?? [];
@@ -178,16 +173,14 @@ const faq = faqRaw.map((e) => ({ ...e, seeAlso: e.seeAlso ?? [], related: e.rela
 const topicMap = Object.fromEntries(topics.map((t) => [`${t.chapterSlug}/${t.slug}`, { title: t.title, url: t.url }]));
 const glossaryTerms = glossary.map((t) => ({ term: t.term, aliases: t.aliases, slug: t.slug, definition: t.definition }));
 
-// ---- Configuration manual (precompiled sanitized bodies) ----
+// ---- Configuration manual (single-source .html; bodies fetched at runtime, not embedded) ----
 const configDir = join(CONTENT_DIR, 'configuration');
-const configFiles = readdirSync(configDir).filter((f) => f.endsWith('.md'));
-const configuration = configFiles
+const configuration = readdirSync(configDir)
+  .filter((f) => f.endsWith('.html'))
   .map((f) => {
-    const raw = readFileSync(join(configDir, f), 'utf8');
-    const { data: fm, content } = matter(raw);
-    const slug = f.replace(/\.md$/, '');
-    const html = DOMPurify.sanitize(marked.parse(content), { USE_PROFILES: { html: true } });
-    return { title: fm.title ?? '', description: fm.description ?? '', order: fm.order ?? 0, screenshot: fm.screenshot ?? '', slug, body: html };
+    const fm = parseMeta(join(configDir, f));
+    const slug = f.replace(/\.html$/, '');
+    return { title: fm.title ?? '', description: fm.description ?? '', order: fm.order ?? 0, screenshot: fm.screenshot ?? '', slug };
   })
   .sort((a, b) => a.order - b.order);
 
