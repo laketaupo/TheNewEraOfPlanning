@@ -1,3 +1,13 @@
+<!--meta
+title: Supply Exceptions and Response
+description: >-
+  How supply exceptions surface in planning software, what responses are
+  available, and when the planner acts versus escalates.
+chapter: soe-supply-monitoring
+estimatedMinutes: 5
+topicLayout: prose-topic
+-->
+
 <h2>How supply exceptions surface</h2>
 <p>Planning software surfaces supply exceptions through the same exception queue mechanism used for demand exceptions, but filtered to supply-type alerts. Common supply exception types include: late inbound PO, quantity shortfall on confirmed PO, inventory below safety stock, projected stock-out within horizon, and schedule adherence below threshold.</p>
 <p>Each exception appears with the affected item, the nature of the problem, the severity rating, and the relevant planning data — current stock position, open supply orders, and projected inventory trajectory. The planner works through the supply exception queue as part of the weekly S&amp;OE cycle, typically after the demand monitoring review, so that the demand picture is already established when assessing supply responses.</p>

@@ -1,3 +1,14 @@
+<!--meta
+title: What Is a Workflow Simulation?
+description: >-
+  A workflow simulation in Planning software is an end-to-end what-if run that
+  lets you change assumptions, recalculate the plan, and compare the result
+  against the baseline — without touching the live plan.
+chapter: 04-the-simulation
+estimatedMinutes: 4
+topicLayout: prose-topic
+-->
+
 <h2>The purpose of a simulation</h2>
 <p>In Planning software, a simulation is a controlled environment for testing planning assumptions before committing to them. It works like this: you take a copy of the current plan, change one or more inputs (a demand signal, a supply constraint, a lead time), let the planning engine recalculate, and then compare the new plan against the baseline.</p>
 <p>The key property is isolation. The simulation runs in its own workspace — the live plan is unaffected until you explicitly choose to promote the simulation to the baseline.</p>

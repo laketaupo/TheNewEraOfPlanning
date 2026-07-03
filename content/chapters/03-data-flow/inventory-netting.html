@@ -1,3 +1,12 @@
+<!--meta
+title: Inventory Netting
+description: >-
+  On-hand inventory is the first source of supply. The planning engine nets
+  available stock before triggering any new planned order.
+chapter: 04-supply-data-flow
+estimatedMinutes: 4
+-->
+
 <h2>Netting in detail</h2>
 <p>Before the planning engine creates a new planned order, it calculates the <strong>net requirement</strong> at each node:</p>
 <pre><code>Net requirement = Gross demand − On-hand inventory + Safety stock floor

@@ -1,3 +1,30 @@
+<!--meta
+title: BOD (Bill of Distribution)
+description: >-
+  The Bill of Distribution — how items move between locations and what
+  constraints govern each transport lane.
+chapter: 01-understanding-basics
+estimatedMinutes: 3
+widget: ''
+nodeType: transportation
+topicLayout: node-topic
+summary: >-
+  A Transportation Process defines how an item moves from one location to
+  another — without changing its form or identity. This is the Bill of
+  Distribution (BOD) in Planning software, and it defines origin, destination,
+  transit time, and shipment constraints. When demand exists at a downstream
+  node, Planning software traces back through transportation lanes to find the
+  upstream source. Unlike a transformation process, which happens at a node and
+  changes an item, a transportation process happens between nodes and simply
+  relocates it.
+bullets:
+  - Moves an item without changing its form or identity
+  - 'Defines origin node, destination node, and allowed item(s)'
+  - 'Carries transit time, min/max order quantity, and transport mode'
+  - Generates transfer orders or shipments in the execution system
+  - Sourcing rules can prioritize lanes — e.g. nearest DC first
+-->
+
 <h2>What is a Transportation Process?</h2>
 <p>A <strong>Transportation Process</strong> defines how items move from one location to another. This is the <strong>Bill of Distribution (BOD)</strong> in Planning software — the lanes and routes that form your distribution network.</p>
 <p>Key attributes:</p>

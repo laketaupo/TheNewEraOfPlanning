@@ -1,3 +1,14 @@
+<!--meta
+title: How Demand Slicing Works
+description: >-
+  How splitting demand into equal micro-buckets creates a fair, rotation-based
+  inventory allocation when supply is constrained.
+chapter: planning-logic
+estimatedMinutes: 5
+topicLayout: full-widget
+widget: demand-slicing
+-->
+
 <h2>Why demand slicing exists</h2>
 <p>When inventory is short, the engine must decide who gets what. Without slicing, a strict country priority would fully satisfy the first country before the second country receives anything. Demand slicing solves this by splitting each country's demand into N equal buckets and allocating them in a rotating sequence — so every country receives a proportional share of whatever stock is available.</p>
 <h2>How the rotation works</h2>

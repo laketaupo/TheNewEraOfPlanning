@@ -1,3 +1,30 @@
+<!--meta
+title: BOM (Bill of Material)
+description: >-
+  The Bill of Materials — how input items are consumed and output items are
+  produced in a transformation process.
+chapter: 01-understanding-basics
+estimatedMinutes: 4
+widget: ''
+nodeType: transformation
+topicLayout: node-topic
+summary: >-
+  A Transformation Process is the recipe that defines how items are made. It
+  specifies which input items are consumed, which output items are produced, the
+  yield per unit, the lead time, and the facility where it happens. In Planning
+  software this is known as the Bill of Materials (BOM) — and unlike traditional
+  ERP, BOM and routing are unified into a single object. Processes can be
+  chained: the output of one becomes the input of another, allowing Planning
+  software to resolve multi-level structures automatically when generating
+  supply plans.
+bullets:
+  - 'Consumes one or more input items, produces one or more outputs'
+  - 'Defines yield: how much output per unit of input consumed'
+  - Has a lead time — the duration of the transformation
+  - Runs at a specific location (plant or manufacturing node)
+  - Can be chained to form multi-level Bills of Materials
+-->
+
 <h2>What is a Transformation Process?</h2>
 <p>A <strong>Transformation Process</strong> describes how one or more <em>input items</em> are converted into one or more <em>output items</em>. This is essentially the <strong>Bill of Materials (BOM)</strong> in Planning software — the recipe that defines production.</p>
 <p>Every transformation process has:</p>

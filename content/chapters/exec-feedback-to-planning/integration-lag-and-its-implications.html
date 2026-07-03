@@ -1,3 +1,14 @@
+<!--meta
+title: Integration Lag and Its Implications
+description: >-
+  The time lag between a physical execution event and its appearance in the
+  planning model — and what it means for how planners should interpret
+  exceptions during the day.
+chapter: exec-feedback-to-planning
+estimatedMinutes: 5
+topicLayout: prose-topic
+-->
+
 <h2>Why Lag Is Unavoidable</h2>
 <p>No planning system receives execution data instantaneously. Between the moment a physical event occurs and the moment that event appears in the planning model, time passes. Data must be entered into ERP or WMS. Integration runs must collect and transmit that data to the planning system. The planning system must ingest and process the update. Only then does the change appear in the planner's view.</p>
 <p>This lag is a structural feature of supply chain data infrastructure, not a configuration problem. Even in organisations with near-real-time integration, some lag always exists. The question is not whether lag exists — it does — but how long it is, how variable it is, and whether planners understand it well enough to account for it.</p>

@@ -1,3 +1,14 @@
+<!--meta
+title: System of Intelligence
+description: >-
+  How Planning Software generates exceptions and recommendations, why SoI
+  outputs are only as good as their inputs, and how to diagnose when the
+  intelligence layer gets it wrong.
+chapter: system-roles
+estimatedMinutes: 8
+topicLayout: prose-topic
+-->
+
 <h2>What "System of Intelligence" Actually Means</h2>
 <p>The three-system model maps cleanly onto what any planning organisation is trying to do. A <strong>system of record</strong> holds what is true: the confirmed purchase order, the current stock on hand, the bill of materials for a product. A <strong>system of engagement</strong> is where work happens: a planner logs into Planning Software to review exceptions, a buyer opens ERP to confirm an order, a field technician records a harvest in FMS. A <strong>system of intelligence</strong> does something different — it takes data from both of those layers, runs logic against it, and surfaces an answer to the question <em>what should we do next?</em></p>
 <p>The critical word is <em>derivative</em>. SoI systems do not originate data. They interpret it. This is both their power and their vulnerability. Planning Software can run a sophisticated algorithm that nets supply against demand across 50,000 product-location combinations in minutes — but if the inventory positions it is consuming from ERP are twelve hours stale, or if a lead time in MDM was entered incorrectly, the algorithm produces a wrong answer with the same confidence it would produce a right one. The intelligence is in the logic. The quality is entirely in the inputs.</p>
