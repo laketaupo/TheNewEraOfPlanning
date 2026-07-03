@@ -62,7 +62,7 @@ export async function render(params, query) {
 
   const cardsHtml = pillar.modules
     .map((m) => {
-      const count = chapters.filter((c) => c.module === m.slug && !c.comingSoon).length;
+      const count = chapters.filter((c) => c.module === m.slug).length;
       const iconSvg = m.ellipse
         ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="1.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="${m.icon}"/></svg>`
         : `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="${m.icon}"/></svg>`;
