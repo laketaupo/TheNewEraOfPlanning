@@ -47,6 +47,29 @@ function checkFile(absPath, relPath, { topic }) {
   if (topic && fm.topicLayout !== undefined && !LAYOUT_KEYS.has(fm.topicLayout)) {
     errors.push(`${relPath}: unknown topicLayout "${fm.topicLayout}"`);
   }
+  // A browser's HTML parser closes `<!--meta ... -->` at the FIRST literal "-->"
+  // it finds anywhere, including mid-line inside a YAML string value. gray-matter's
+  // delimiter matching, by contrast, only recognizes a line that is exactly "-->".
+  // If a meta field's value contains an inline "-->", gray-matter keeps it as
+  // ordinary YAML (invisible to the checks above) while the browser truncates the
+  // comment early and parses everything after it as live DOM — an XSS vector that
+  // bypasses this validator entirely. Detect that divergence here.
+  const firstCloseIdx = raw.indexOf('-->');
+  if (firstCloseIdx === -1) {
+    errors.push(`${relPath}: meta comment has no closing "-->"`);
+  } else {
+    const browserComment = raw.slice(0, firstCloseIdx + 3);
+    let browserFm;
+    try {
+      ({ data: browserFm } = matter(`${browserComment}\n`, META_DELIMITERS));
+    } catch (err) {
+      errors.push(`${relPath}: meta comment contains an embedded "-->" that terminates the HTML comment early — this breaks out of the comment and could inject live content (re-parse failed: ${err.message})`);
+      browserFm = undefined;
+    }
+    if (browserFm !== undefined && JSON.stringify(browserFm) !== JSON.stringify(fm)) {
+      errors.push(`${relPath}: meta comment contains an embedded "-->" that terminates the HTML comment early — this breaks out of the comment and could inject live content`);
+    }
+  }
   const dom = new JSDOM(`<body>${content}</body>`);
   for (const el of walkElements(dom.window.document.body)) {
     const tag = el.tagName.toLowerCase();
