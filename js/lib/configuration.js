@@ -1,6 +1,7 @@
 // Port of src/lib/configuration.ts for the build-free SPA.
-// scripts/gen-content-index.mjs already compiles + sanitizes each entry's markdown body into
-// `body` HTML and sorts by `order`, so this is just a passthrough onto the cached index.
+// Returns configuration-manual metadata (title/description/order/screenshot/slug) from the
+// cached index, pre-sorted by `order`. Bodies are NOT in the index — js/pages/configuration.js
+// fetches content/configuration/<slug>.html per render (see js/content.js).
 import { getIndex } from '../content.js';
 
 export function getConfigurationEntries() {

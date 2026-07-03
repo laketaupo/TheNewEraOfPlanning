@@ -1,3 +1,13 @@
+<!--meta
+title: Allocation Policy and Escalation
+description: >-
+  How allocation policy in planning software automates prioritisation, when
+  execution must escalate, and what a good escalation to S&OE looks like.
+chapter: exec-order-prioritisation
+estimatedMinutes: 5
+topicLayout: prose-topic
+-->
+
 <h2>How Planning Software Automates Prioritisation</h2>
 <p>Modern planning software does not allocate stock manually. It applies a configured rules engine to the open order book whenever inventory is updated, and distributes available supply to open orders according to the policy criteria. This happens automatically — the system does not wait for a planner to review each constraint and make a decision.</p>
 <p>The rules engine typically works in two passes. In the first pass, pre-allocated orders are confirmed: orders that have already been committed to specific stock, locked for despatch, or flagged as priority by a previous exception process. In the second pass, remaining available stock is distributed across open unallocated orders according to the priority ranking — customer tier, criticality, contractual obligations, order age — until stock is exhausted or all orders are filled.</p>

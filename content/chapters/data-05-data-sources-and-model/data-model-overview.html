@@ -1,3 +1,14 @@
+<!--meta
+title: The Planning software Data Model Overview
+description: >-
+  Planning software represents the supply chain as a graph of connected nodes.
+  Understanding this structure is the foundation for understanding how data
+  works.
+chapter: data-05-data-sources-and-model
+estimatedMinutes: 4
+topicLayout: prose-topic
+-->
+
 <h2>A graph, not a spreadsheet</h2>
 <p>Traditional planning tools store data in flat tables — rows and columns. Planning software uses a <strong>graph model</strong>: nodes (items, locations, resources) connected by edges that represent relationships (a BOM link, a transportation lane, a production step).</p>
 <p>This distinction matters because the graph reflects reality. A supply chain isn't a table — it's a network. Raw materials feed into components, components into finished goods, goods into warehouses, warehouses into customers. The graph captures these flows explicitly.</p>

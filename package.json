@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/gh-pages-like-server.mjs 8080",
     "generate": "node scripts/gen-content-index.mjs && node scripts/gen-search-index.mjs && node scripts/gen-css.mjs",
-    "validate": "node scripts/validate-refs.mjs",
+    "validate": "node scripts/validate-refs.mjs && node scripts/validate-content.mjs",
     "test": "node scripts/test.mjs"
   },
   "devDependencies": {
@@ -13,7 +13,6 @@
     "dompurify": "^3.4.11",
     "gray-matter": "^4.0.3",
     "jsdom": "^29.1.1",
-    "marked": "^18.0.5",
     "playwright": "^1.61.1",
     "tailwindcss": "^4.3.2"
   }

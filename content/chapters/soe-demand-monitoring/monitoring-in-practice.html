@@ -1,3 +1,13 @@
+<!--meta
+title: Monitoring in Practice
+description: >-
+  How demand monitoring works inside planning software — workspaces, exception
+  queues, and the actions available per exception type.
+chapter: soe-demand-monitoring
+estimatedMinutes: 5
+topicLayout: prose-topic
+-->
+
 <h2>The S&amp;OE demand monitoring workspace</h2>
 <p>Planning software surfaces demand monitoring through a dedicated workspace or view, typically labelled along the lines of "S&amp;OE Demand" or "Near-Term Demand Monitor." This workspace is distinct from the S&amp;OP demand planning module — it is scoped to the near-term horizon (usually the next four to eight weeks) and is oriented around exceptions rather than plan creation.</p>
 <p>The workspace typically shows a grid of SKUs and locations with colour-coded deviation indicators, alongside an exception queue that lists items that have breached the configured alert thresholds. The planner starts each monitoring cycle here, working through the exception queue before scanning the wider deviation grid.</p>
