@@ -24,6 +24,15 @@ const FORBIDDEN_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED']);
 
 const errors = [];
 
+function* walkElements(root) {
+  for (const el of root.querySelectorAll('*')) {
+    yield el;
+    if (el.tagName.toUpperCase() === 'TEMPLATE' && el.content) {
+      yield* walkElements(el.content);
+    }
+  }
+}
+
 function checkFile(absPath, relPath, { topic }) {
   const raw = readFileSync(absPath, 'utf8');
   if (!raw.startsWith('<!--meta')) { errors.push(`${relPath}: missing <!--meta --> header`); return; }
@@ -39,9 +48,9 @@ function checkFile(absPath, relPath, { topic }) {
     errors.push(`${relPath}: unknown topicLayout "${fm.topicLayout}"`);
   }
   const dom = new JSDOM(`<body>${content}</body>`);
-  for (const el of dom.window.document.body.querySelectorAll('*')) {
+  for (const el of walkElements(dom.window.document.body)) {
     const tag = el.tagName.toLowerCase();
-    if (FORBIDDEN_TAGS.has(el.tagName)) errors.push(`${relPath}: forbidden <${tag}> element`);
+    if (FORBIDDEN_TAGS.has(el.tagName.toUpperCase())) errors.push(`${relPath}: forbidden <${tag}> element`);
     for (const attr of el.attributes) {
       if (/^on/i.test(attr.name)) errors.push(`${relPath}: inline event handler "${attr.name}" on <${tag}>`);
       if ((attr.name === 'href' || attr.name === 'src' || attr.name === 'xlink:href')
