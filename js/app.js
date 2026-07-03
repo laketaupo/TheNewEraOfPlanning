@@ -27,6 +27,8 @@ async function boot() {
   restoreDeepLinkFromRedirect();
   document.querySelector('link[rel="icon"]')?.setAttribute('href', url('favicon.svg'));
   document.querySelector('meta[name="base-url"]')?.setAttribute('content', BASE);
+  document.querySelector('a[aria-label="Open Glossary/FAQ"]')?.setAttribute('href', url('glossary'));
+  document.getElementById('glossary-tooltip-link')?.setAttribute('href', url('glossary'));
 
   await initContentIndex();
   const index = getIndex();
