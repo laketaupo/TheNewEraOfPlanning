@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Planning Software Building Blocks — Understanding the Basics</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #5b6472;
+    --accent: #059669;
+    --card-bg: #f6f8f7;
+    --border: #e2e6e4;
+    --code-bg: #eef1ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --fg: #e7e9ec;
+      --muted: #9aa3ad;
+      --accent: #34d399;
+      --card-bg: #1c1f24;
+      --border: #2a2e34;
+      --code-bg: #1f2328;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+  }
+  header.hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  header.hero .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  header.hero h1 {
+    font-size: 2.1rem;
+    margin: 0.4rem 0 0.8rem;
+  }
+  header.hero p.desc {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 65ch;
+  }
+  nav.toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 3rem;
+  }
+  nav.toc h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+  nav.toc ol {
+    columns: 2;
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  nav.toc li { margin-bottom: 0.35rem; break-inside: avoid; }
+  nav.toc a { color: var(--fg); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  article.topic {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  article.topic:last-of-type { border-bottom: none; }
+  article.topic .kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  article.topic h2.title {
+    font-size: 1.6rem;
+    margin: 0.35rem 0 0.5rem;
+  }
+  article.topic p.topic-desc {
+    color: var(--muted);
+    font-style: italic;
+    margin: 0 0 1.25rem;
+  }
+  article.topic .summary {
+    background: var(--card-bg);
+    border-left: 3px solid var(--accent);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 1.5rem;
+    color: var(--fg);
+  }
+  article.topic .bullets {
+    margin: 0 0 1.75rem;
+    padding-left: 1.3rem;
+  }
+  article.topic .bullets li { margin-bottom: 0.35rem; }
+  .body-content h2 {
+    font-size: 1.2rem;
+    margin: 1.75rem 0 0.6rem;
+  }
+  .body-content h2:first-child { margin-top: 0; }
+  .body-content p { margin: 0.6rem 0; }
+  .body-content ul, .body-content ol { padding-left: 1.4rem; }
+  .body-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  .body-content th, .body-content td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  .body-content th { background: var(--card-bg); }
+  .body-content blockquote {
+    margin: 1rem 0;
+    padding: 0.6rem 1rem;
+    border-left: 3px solid var(--border);
+    color: var(--muted);
+  }
+  .body-content pre {
+    background: var(--code-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  .body-content code {
+    background: var(--code-bg);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .body-content pre code { background: none; padding: 0; }
+  .empty-note {
+    color: var(--muted);
+    font-style: italic;
+  }
+  footer {
+    margin-top: 3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Technology · Planning Software</div>
+    <h1>Planning Software Building Blocks</h1>
+    <p class="desc">The fundamental building blocks of any supply chain network in Planning software — the elements every planning model is built from. For a high-level introduction to what Planning software is and why it exists, see The Four Systems in the Tool Landscape module.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#item">Item</a></li>
+      <li><a href="#item-at-location">Item @ Location</a></li>
+      <li><a href="#bom">BOM (Bill of Material)</a></li>
+      <li><a href="#bom-input-output">BOM: Input &amp; Output</a></li>
+      <li><a href="#bom-lead-time">BOM: Lead time</a></li>
+      <li><a href="#bod">BOD (Bill of Distribution)</a></li>
+      <li><a href="#bod-transport-mode">BOD: Transport mode</a></li>
+      <li><a href="#bod-transport-lead-time">BOD: Transport lead time</a></li>
+      <li><a href="#resource">Resource</a></li>
+      <li><a href="#resource-consumed">Resource Consumed</a></li>
+    </ol>
+  </nav>
+
+  <article class="topic" id="item">
+    <div class="kicker">Item</div>
+    <h2 class="title">Item</h2>
+    <p class="topic-desc">The products, materials, and SKUs that flow through your supply chain network.</p>
+    <div class="summary">An Item is the most fundamental building block in Planning software — anything that can be planned, produced, stored, bought, or sold. It can be a raw material, a semi-finished good, a finished product, or a packaging component. Every supply and demand signal, every production order, and every purchase requisition in Planning software is tied to an item. Think of items as the nouns of your supply chain: everything else acts on them or connects them.</div>
+    <ul class="bullets">
+      <li>Has a unique Item ID across the entire network</li>
+      <li>Classified as raw material, WIP, or finished good</li>
+      <li>Carries unit of measure, shelf life, and planning horizon</li>
+      <li>Can be stocked at multiple network locations</li>
+      <li>Every supply and demand signal in Planning software is tied to an item</li>
+    </ul>
+    <div class="body-content">
+      <h2>What is an Item?</h2>
+      <p>An <strong>Item</strong> is the most fundamental building block in Planning software. It represents anything that can be planned, produced, stored, bought, or sold — a raw material, semi-finished good, finished product, or packaging component.</p>
+      <p>In Planning software, every item has a unique identifier and a set of attributes that drive planning behavior:</p>
+      <ul>
+        <li><strong>Item ID</strong> — unique key across the network</li>
+        <li><strong>Item type</strong> — raw material, WIP, finished good</li>
+        <li><strong>Unit of measure</strong> — kg, units, liters, pallets</li>
+        <li><strong>Shelf life</strong> — how long it can be stored before expiry</li>
+        <li><strong>Planning horizon</strong> — how far ahead to plan this item</li>
+      </ul>
+      <h2>Why Items Matter</h2>
+      <p>The Planning software planning engine generates supply and demand signals at the item level. Everything — from demand forecasts to production orders to purchase requisitions — is tied to an item.</p>
+      <blockquote><p>Think of items as the <strong>nouns</strong> of your supply chain. Everything else (processes, resources, networks) acts on them or connects them.</p></blockquote>
+      <h2>Key Relationships</h2>
+      <table>
+        <thead><tr><th>Relationship</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Item → BOM</td><td>An item can be <em>output of</em> a transformation process</td></tr>
+          <tr><td>Item → BOD</td><td>An item can be <em>transported</em> via a distribution process</td></tr>
+          <tr><td>Item → Location</td><td>An item is <em>stocked at</em> one or more nodes in the network</td></tr>
+        </tbody>
+      </table>
+      <h2>Placeholder Content</h2>
+      <p><em>This topic is ready for your detailed content. Replace this section with specific Planning software item attributes, screenshots, or examples from your environment.</em></p>
+    </div>
+  </article>
+
+  <article class="topic" id="item-at-location">
+    <div class="kicker">Item</div>
+    <h2 class="title">Item @ Location</h2>
+    <p class="topic-desc">How an item is represented at a specific node in the network, and what that means for planning.</p>
+    <div class="summary">An Item @ Location is the planning unit in Planning software — the combination of a specific item stocked at a specific node in the network. Every inventory balance, safety stock policy, and supply or demand signal exists at this level. The same physical product can behave differently at different locations: one node might hold safety stock, another might operate make-to-order. Planning software plans each item-location pair independently, then reconciles them across the network.</div>
+    <ul class="bullets">
+      <li>Represents a specific item stocked at a specific network node</li>
+      <li>The item + location pair is the fundamental planning unit</li>
+      <li>Each location can have its own stock policy — min, max, safety stock</li>
+      <li>Inventory balances and on-hand quantities are tracked at this level</li>
+      <li>Planning software generates supply and demand signals per item-location combination</li>
+    </ul>
+    <div class="body-content">
+      <p class="empty-note">No additional body content authored for this topic yet — only meta/summary fields are populated.</p>
+    </div>
+  </article>
+
+  <article class="topic" id="bom">
+    <div class="kicker">Transformation</div>
+    <h2 class="title">BOM (Bill of Material)</h2>
+    <p class="topic-desc">The Bill of Materials — how input items are consumed and output items are produced in a transformation process.</p>
+    <div class="summary">A Transformation Process is the recipe that defines how items are made. It specifies which input items are consumed, which output items are produced, the yield per unit, the lead time, and the facility where it happens. In Planning software this is known as the Bill of Materials (BOM) — and unlike traditional ERP, BOM and routing are unified into a single object. Processes can be chained: the output of one becomes the input of another, allowing Planning software to resolve multi-level structures automatically when generating supply plans.</div>
+    <ul class="bullets">
+      <li>Consumes one or more input items, produces one or more outputs</li>
+      <li>Defines yield: how much output per unit of input consumed</li>
+      <li>Has a lead time — the duration of the transformation</li>
+      <li>Runs at a specific location (plant or manufacturing node)</li>
+      <li>Can be chained to form multi-level Bills of Materials</li>
+    </ul>
+    <div class="body-content">
+      <h2>What is a Transformation Process?</h2>
+      <p>A <strong>Transformation Process</strong> describes how one or more <em>input items</em> are converted into one or more <em>output items</em>. This is essentially the <strong>Bill of Materials (BOM)</strong> in Planning software — the recipe that defines production.</p>
+      <p>Every transformation process has:</p>
+      <ul>
+        <li><strong>Inputs</strong> — raw materials or components consumed</li>
+        <li><strong>Outputs</strong> — finished or semi-finished goods produced</li>
+        <li><strong>Yield</strong> — how much output you get per unit of input</li>
+        <li><strong>Lead time</strong> — how long the transformation takes</li>
+        <li><strong>Process location</strong> — which facility or node performs it</li>
+      </ul>
+      <h2>BOM vs. Routing</h2>
+      <p>In traditional ERP, BOM and routing are separate. In Planning software they are unified under the <strong>Transformation Process</strong>:</p>
+      <table>
+        <thead><tr><th>Traditional ERP</th><th>Planning software</th></tr></thead>
+        <tbody>
+          <tr><td>BOM (what to use)</td><td>Transformation input items</td></tr>
+          <tr><td>Routing (how to make it)</td><td>Resource consumptions on the process</td></tr>
+          <tr><td>Work center</td><td>Resource</td></tr>
+        </tbody>
+      </table>
+      <h2>Multi-level BOMs</h2>
+      <p>Transformation processes can be chained — the output of one becomes the input of another. Planning software resolves these multi-level structures automatically when generating supply plans.</p>
+      <pre><code>Raw Material A ──┐
+                 ├──► Semi-finished X ──► Finished Product Z
+Raw Material B ──┘
+</code></pre>
+      <h2>Placeholder Content</h2>
+      <p><em>Replace this section with your specific BOM examples, screenshots from Planning software, or industry-specific transformation logic.</em></p>
+    </div>
+  </article>
+
+  <article class="topic" id="bom-input-output">
+    <div class="kicker">Transformation</div>
+    <h2 class="title">BOM: Input &amp; Output</h2>
+    <p class="topic-desc">What goes into a transformation process, what comes out, and the yield that connects the two.</p>
+    <div class="summary">Every transformation process has two sides: what goes in and what comes out. The input side (consumed items) defines which raw materials or components are used and in what quantity. The output side (produced items) defines what is created and at what yield. Yield captures the efficiency gap — if you feed 100 units of input into a process and only 80 units of usable output emerge, the yield is 80%. That 20% loss is not a mistake in the model; it reflects real-world scrap, evaporation, trimming, or conversion losses. Planning software uses yield when exploding demand backwards: to produce 800 finished units at 80% yield, the plan must schedule enough input to cover 1,000 units of consumption.</div>
+    <ul class="bullets">
+      <li>Consumed items define which inputs are used and at what quantity per output</li>
+      <li>Produced items define which outputs are created when the process runs</li>
+      <li>Yield captures the efficiency gap between input consumed and output produced</li>
+      <li>A yield of 80% means 100 units in → 80 usable units out</li>
+      <li>Planning software divides required output by yield to calculate gross input requirements</li>
+    </ul>
+    <div class="body-content">
+      <p class="empty-note">No additional body content authored for this topic yet — only meta/summary fields are populated.</p>
+    </div>
+  </article>
+
+  <article class="topic" id="bom-lead-time">
+    <div class="kicker">Transformation</div>
+    <h2 class="title">BOM: Lead time</h2>
+    <p class="topic-desc">The duration of a transformation process — from when it starts to when the output item is available.</p>
+    <div class="summary">BOM Lead Time is the total duration of a transformation process — the time from when production starts to when the output item is available for use or shipment. The planning engine uses lead time to offset supply signals backwards from a due date: if a product is needed on day 10 and takes 3 days to make, production must start on day 7. Accurate lead times are critical for generating feasible plans that don't promise what can't be delivered.</div>
+    <ul class="bullets">
+      <li>Total duration from process start to output item availability</li>
+      <li>Drives backward scheduling — when Planning software must start production</li>
+      <li>Typically expressed in hours or days depending on the process</li>
+      <li>Can include queue time, setup time, and run time components</li>
+      <li>Longer lead times require earlier supply signals to avoid stockouts</li>
+    </ul>
+    <div class="body-content">
+      <p class="empty-note">No additional body content authored for this topic yet — only meta/summary fields are populated.</p>
+    </div>
+  </article>
+
+  <article class="topic" id="bod">
+    <div class="kicker">Transportation</div>
+    <h2 class="title">BOD (Bill of Distribution)</h2>
+    <p class="topic-desc">The Bill of Distribution — how items move between locations and what constraints govern each transport lane.</p>
+    <div class="summary">A Transportation Process defines how an item moves from one location to another — without changing its form or identity. This is the Bill of Distribution (BOD) in Planning software, and it defines origin, destination, transit time, and shipment constraints. When demand exists at a downstream node, Planning software traces back through transportation lanes to find the upstream source. Unlike a transformation process, which happens at a node and changes an item, a transportation process happens between nodes and simply relocates it.</div>
+    <ul class="bullets">
+      <li>Moves an item without changing its form or identity</li>
+      <li>Defines origin node, destination node, and allowed item(s)</li>
+      <li>Carries transit time, min/max order quantity, and transport mode</li>
+      <li>Generates transfer orders or shipments in the execution system</li>
+      <li>Sourcing rules can prioritize lanes — e.g. nearest DC first</li>
+    </ul>
+    <div class="body-content">
+      <h2>What is a Transportation Process?</h2>
+      <p>A <strong>Transportation Process</strong> defines how items move from one location to another. This is the <strong>Bill of Distribution (BOD)</strong> in Planning software — the lanes and routes that form your distribution network.</p>
+      <p>Key attributes:</p>
+      <ul>
+        <li><strong>Origin</strong> — the source node (warehouse, plant, supplier)</li>
+        <li><strong>Destination</strong> — the target node (DC, customer, store)</li>
+        <li><strong>Item(s)</strong> — which items can travel this lane</li>
+        <li><strong>Transit time</strong> — how many days/hours the movement takes</li>
+        <li><strong>Minimum / maximum order quantity</strong> — shipment constraints</li>
+        <li><strong>Transport mode</strong> — truck, rail, air, sea</li>
+      </ul>
+      <h2>BOD vs. BOM</h2>
+      <table>
+        <thead><tr><th>Transformation Process (BOM)</th><th>Transportation Process (BOD)</th></tr></thead>
+        <tbody>
+          <tr><td>Changes the <em>form</em> of an item</td><td>Moves an item without changing it</td></tr>
+          <tr><td>Happens <em>at</em> a node</td><td>Happens <em>between</em> nodes</td></tr>
+          <tr><td>Consumes resources (machines, labor)</td><td>Consumes transport capacity</td></tr>
+          <tr><td>Generates production orders</td><td>Generates transfer orders / shipments</td></tr>
+        </tbody>
+      </table>
+      <h2>How the Planner Uses BODs</h2>
+      <p>When demand exists at a downstream node, Planning software traces back through transportation processes to find the upstream source. The planner can configure <strong>sourcing rules</strong> to prioritize lanes — e.g., ship from the nearest DC first, then escalate to the plant.</p>
+      <h2>Placeholder Content</h2>
+      <p><em>Replace this section with your specific distribution lanes, screenshots, or BOD examples from your network.</em></p>
+    </div>
+  </article>
+
+  <article class="topic" id="bod-transport-mode">
+    <div class="kicker">Transportation</div>
+    <h2 class="title">BOD: Transport mode</h2>
+    <p class="topic-desc">The method of transport on a lane — truck, rail, sea, air — and how it affects cost and lead time.</p>
+    <div class="summary">Transport Mode defines the physical method of movement on a distribution lane — truck, rail, sea, or air. Each mode carries a different lead time, cost profile, and capacity constraint. The planning engine uses transport mode to determine which lanes are feasible for a given replenishment need and when shipments must depart to arrive on time. Multiple modes can be defined on a single lane, allowing Planning software to choose the best option based on urgency and cost.</div>
+    <ul class="bullets">
+      <li>Defines the physical method of movement on a lane — truck, rail, sea, air</li>
+      <li>Each mode has a different lead time, cost, and capacity profile</li>
+      <li>Affects replenishment cycle frequency and planning horizon</li>
+      <li>Multiple modes can be defined on a single origin-destination lane</li>
+      <li>Mode selection balances service level against transportation cost</li>
+    </ul>
+    <div class="body-content">
+      <p class="empty-note">No additional body content authored for this topic yet — only meta/summary fields are populated.</p>
+    </div>
+  </article>
+
+  <article class="topic" id="bod-transport-lead-time">
+    <div class="kicker">Transportation</div>
+    <h2 class="title">BOD: Transport lead time</h2>
+    <p class="topic-desc">The time an item spends in transit on a distribution lane, from departure at origin to arrival at destination.</p>
+    <div class="summary">Transport Lead Time is the time an item spends in transit on a distribution lane — from the moment it departs the origin node to the moment it arrives at the destination node. The planning engine uses transit time to offset shipment release dates: if a DC needs stock on day 10 and transit takes 3 days, the shipment must leave the warehouse on day 7. Accurate transit times prevent phantom supply — situations where the plan assumes goods are available before they actually arrive.</div>
+    <ul class="bullets">
+      <li>Time from departure at origin to arrival at destination</li>
+      <li>Drives shipment release dates — when Planning software must trigger a transfer order</li>
+      <li>Expressed in days or hours depending on the distribution network</li>
+      <li>Longer transit times increase in-transit (pipeline) inventory</li>
+      <li>Varies by transport mode — air is faster, sea and road are slower</li>
+    </ul>
+    <div class="body-content">
+      <p class="empty-note">No additional body content authored for this topic yet — only meta/summary fields are populated.</p>
+    </div>
+  </article>
+
+  <article class="topic" id="resource">
+    <div class="kicker">Resource</div>
+    <h2 class="title">Resource</h2>
+    <p class="topic-desc">The machines, lines, and people whose capacity constrains how much you can produce.</p>
+    <div class="summary">A Resource is anything with limited capacity that gets consumed during a transformation process — a machine, a production line, a crew, or a tank. Resources are what turn an unconstrained supply explosion into a feasible, real-world plan. A resource's availability is governed by a calendar that captures shifts, planned maintenance, and holidays. When Planning software checks feasibility, it uses available capacity — not theoretical maximum — to determine whether the plan can actually be executed.</div>
+    <ul class="bullets">
+      <li>Has available capacity per time bucket (hours or units)</li>
+      <li>Governed by a calendar: shifts, maintenance, and holidays</li>
+      <li>Types: machine, labor, storage, or utility</li>
+      <li>Belongs to a specific location in the network</li>
+      <li>Consumed by transformation processes via resource consumptions</li>
+    </ul>
+    <div class="body-content">
+      <h2>What is a Resource?</h2>
+      <p>A <strong>Resource</strong> in Planning software represents anything with limited capacity that is consumed during a transformation process — a machine, a production line, a workforce, a tank, or a tool.</p>
+      <p>Resources are what turn an unconstrained explosion (infinite supply) into a <strong>constrained plan</strong> (limited by reality).</p>
+      <p>Core attributes:</p>
+      <ul>
+        <li><strong>Resource ID &amp; name</strong> — unique identifier</li>
+        <li><strong>Capacity</strong> — available hours/units per time bucket</li>
+        <li><strong>Calendar</strong> — when the resource is available (shifts, downtime, holidays)</li>
+        <li><strong>Location</strong> — which node the resource belongs to</li>
+        <li><strong>Type</strong> — machine, labor, storage, utility</li>
+      </ul>
+      <h2>Resource Types</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Machine</td><td>Bottling line, injection molder, mixer</td></tr>
+          <tr><td>Labor</td><td>Packing crew, QA inspector</td></tr>
+          <tr><td>Storage</td><td>Cold room, silo, tank farm</td></tr>
+          <tr><td>Utility</td><td>Steam, electricity, water</td></tr>
+        </tbody>
+      </table>
+      <h2>Capacity vs. Availability</h2>
+      <p>A resource has two dimensions:</p>
+      <ol>
+        <li><strong>Theoretical capacity</strong> — maximum output if run 100% of the time</li>
+        <li><strong>Available capacity</strong> — actual hours available after applying the calendar (shifts, planned maintenance, holidays)</li>
+      </ol>
+      <p>Planning software uses <strong>available capacity</strong> when checking feasibility and generating constrained plans.</p>
+      <h2>Placeholder Content</h2>
+      <p><em>Replace this section with your actual resource definitions, capacity numbers, or screenshots from your Planning software environment.</em></p>
+    </div>
+  </article>
+
+  <article class="topic" id="resource-consumed">
+    <div class="kicker">Resource</div>
+    <h2 class="title">Resource Consumed</h2>
+    <p class="topic-desc">The link between transformation processes and resources — how much capacity each process uses.</p>
+    <div class="summary">Resource Consumed is the link that connects a transformation process to a resource — it specifies how much capacity is used each time the process runs. Without this link, the planning engine has no way to know that making 1,000 units of Product X will occupy Bottling Line 3 for 8 hours. Consumption can be fixed (a setup cost paid once per batch) or variable (a run rate proportional to output). Planning software sums all resource consumptions across the plan and compares them against available capacity to identify bottlenecks.</div>
+    <ul class="bullets">
+      <li>Links a transformation process to the resource it consumes</li>
+      <li>Defines the consumption rate — capacity used per unit of output</li>
+      <li>Fixed consumption covers setup time; variable covers run rate</li>
+      <li>Summed across all planned batches to check resource feasibility</li>
+      <li>Bottleneck resources constrain the total achievable supply plan</li>
+    </ul>
+    <div class="body-content">
+      <h2>What is a Resource Consumption?</h2>
+      <p>A <strong>Resource Consumption</strong> connects a <strong>Transformation Process</strong> to a <strong>Resource</strong>. It defines <em>how much</em> of a resource is used when the process runs.</p>
+      <p>This is the link that makes capacity planning possible. Without resource consumptions, the planning engine has no way to know that producing 1,000 units of Product X will occupy Bottling Line 3 for 8 hours.</p>
+      <p>Key attributes:</p>
+      <ul>
+        <li><strong>Process</strong> — which transformation process uses the resource</li>
+        <li><strong>Resource</strong> — which resource is consumed</li>
+        <li><strong>Consumption rate</strong> — how much capacity is used per unit of output (e.g., 0.5 hours/unit)</li>
+        <li><strong>Consumption type</strong> — fixed (setup time) or variable (run rate)</li>
+      </ul>
+      <h2>Fixed vs. Variable Consumption</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Fixed</strong></td><td>Consumed once per batch, regardless of quantity</td><td>2-hour setup per production run</td></tr>
+          <tr><td><strong>Variable</strong></td><td>Consumed proportionally to output quantity</td><td>0.05 hours per unit produced</td></tr>
+        </tbody>
+      </table>
+      <p>Most processes have both: a fixed setup component and a variable run component.</p>
+      <h2>How It Fits Together</h2>
+      <pre><code>Transformation Process  ──uses──►  Resource
+       │                            │
+       │  Resource Consumption      │
+       │  (rate: 0.5 hr/unit)       │
+       └────────────────────────────┘
+</code></pre>
+      <p>When Planning software generates a production plan, it sums all resource consumptions across all planned batches and compares them to available capacity — flagging overloads or underutilization.</p>
+      <h2>Placeholder Content</h2>
+      <p><em>Replace this section with specific consumption rates, bottleneck analysis, or Planning software screenshots from your environment.</em></p>
+    </div>
+  </article>
+
+  <footer>Combined from <code>content/chapters/01-understanding-basics/</code> — 10 topics.</footer>
+
+</div>
+</body>
+</html>
