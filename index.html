@@ -12,13 +12,14 @@
     <script>
       (function () {
         var t = localStorage.getItem('platform-theme');
-        if (t === 'dark')    document.documentElement.classList.add('dark');
-        if (t === 'reading') document.documentElement.classList.add('reading');
+        if (t === 'dark') document.documentElement.classList.add('dark');
+        // Legacy: 'reading' was removed; any value other than 'dark' falls back to light.
+        else if (t === 'reading') localStorage.setItem('platform-theme', 'light');
       })();
     </script>
 
     <link rel="stylesheet" href="css/site.css" />
-    <link rel="stylesheet" href="css/reading-dark.css" />
+    <link rel="stylesheet" href="css/theme-extras.css" />
 
     <!-- Inter font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

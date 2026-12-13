@@ -15,7 +15,7 @@ const TEMPLATE = `
     aria-label="Select theme"
     aria-haspopup="true"
     aria-expanded="false"
-    class="p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800 reading:text-stone-500 reading:hover:text-stone-900 reading:hover:bg-amber-100 transition-colors"
+    class="p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-neutral-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
   >
     <!-- Palette icon -->
     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -51,20 +51,11 @@ const TEMPLATE = `
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
       </svg>
     </button>
-    <button role="menuitem" data-theme="reading" class="theme-option w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.247m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.247"/>
-      </svg>
-      <span>Reading</span>
-      <svg id="check-reading" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 ml-auto text-indigo-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-      </svg>
-    </button>
   </div>
 </div>
 `;
 
-/** Mounts the light/dark/reading theme toggle into `container` (called once at boot). */
+/** Mounts the light/dark theme toggle into `container` (called once at boot). */
 export function mountThemeToggle(container) {
   if (!container) return;
   container.innerHTML = TEMPLATE;
@@ -75,15 +66,14 @@ export function mountThemeToggle(container) {
 
   function applyTheme(theme) {
     const html = document.documentElement;
-    html.classList.remove('dark', 'reading');
+    html.classList.remove('dark');
     if (theme === 'dark')    html.classList.add('dark');
-    if (theme === 'reading') html.classList.add('reading');
     localStorage.setItem(STORAGE_KEY, theme);
     updateChecks(theme);
   }
 
   function updateChecks(theme) {
-    ['light', 'dark', 'reading'].forEach(t => {
+    ['light', 'dark'].forEach(t => {
       const el = container.querySelector(`#check-${t}`);
       if (el) el.classList.toggle('hidden', t !== theme);
     });
@@ -92,7 +82,6 @@ export function mountThemeToggle(container) {
   function currentTheme() {
     const html = document.documentElement;
     if (html.classList.contains('dark'))    return 'dark';
-    if (html.classList.contains('reading')) return 'reading';
     return 'light';
   }
 
